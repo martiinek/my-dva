@@ -4247,7 +4247,6 @@ function setQuestMarkerPos(x, y, z) {
 function updateCompanion(dt, t) {
   if (!companion.visible) { martinActor.grp.visible = false; return; }
   const prevCX = companion.x;
-  const prevCX = companion.x;
   martinActor.grp.visible = true;
   if (seq) {
     // pozici během sekvence řídí update sekvence
