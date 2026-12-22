@@ -2180,7 +2180,7 @@ function addExtraDetails(zone, idx, g) {
     }
   } else if (t === 'summer') {
     // houpačka
-    const sx = -9.2, sz = 0.2, sb = gy(sx, sz);
+    const sx = -7.0, sz = 6.8, sb = gy(sx, sz);
     addObst(sx, sz, 1.7);
     for (const dx of [-1.15, 1.15]) {
       for (const dz of [-0.45, 0.45]) {
@@ -3505,6 +3505,7 @@ const SEQ = [
     },
     update(t, d, f) {
       const z = ZONES[5];
+      adelActor.sprite.material = adelFrames[0];
       if (f.ornMats) f.ornMats.forEach((m, i) => {
         if (t > 0.15 + i * 0.07) m.color.setHex([0xff8fab, 0xffd166, 0x8fd3ff, 0x8fe3a8, 0xff6b7a][i % 5]);
       });
@@ -3571,6 +3572,9 @@ const SEQ = [
 
 function triggerSeq(idx) {
   seq = { idx, t: 0, fired: {}, start: { x: player.x, z: player.z } };
+  try { keys.clear(); } catch (e) {}
+  adelActor.sprite.material = adelFrames[0]; adelActor.sprite.scale.set(1, 1, 1); adelActor.sprite.rotation.z = 0;
+  martinActor.sprite.material = martinFrames[0]; martinActor.sprite.scale.set(1, 1, 1); martinActor.sprite.rotation.z = 0;
   if (fadeEl) {
     fadeEl.style.transition = 'none'; fadeEl.style.opacity = '0.5';
     requestAnimationFrame(() => { fadeEl.style.transition = 'opacity 0.45s ease-out'; fadeEl.style.opacity = '0'; });
@@ -3591,6 +3595,7 @@ function endSeq() {
     if (gate) { gate.open = true; gate.t = 0; spawnBurst({ x: gateX(idx), y: 2.6, z: 0 }, 'sparks', 70); }
   }
   document.body.classList.remove('cinema');
+  try { keys.clear(); } catch (e) {}
   const fb = document.getElementById('fightBtn'); if (fb) fb.classList.add('hidden');
   if (idx === 3) { const f = fx[ZONES[3].id]; if (f && f.ghost) f.ghost.visible = false; }
   seq = null;
@@ -3613,7 +3618,7 @@ function endSeq() {
   // po vzpomínce zůstává Martin s Adélkou
   companion.visible = true; martinActor.grp.visible = true;
   if (idx === 5) {
-    setTimeout(() => showEndScreen(), 700);
+    showEndScreen();
     adelActor.sprite.rotation.z = 0; martinActor.sprite.rotation.z = 0;
     martinActor.sprite.material = martinFrames[0]; adelActor.sprite.material = adelFrames[0];
     adelActor.sprite.scale.set(1, 1, 1); martinActor.sprite.scale.set(1, 1, 1);
@@ -4203,8 +4208,7 @@ function updatePlayer(dt, t) {
   player.y = groundY(player.x, player.z);
   // jemné dýchání
   const breath = Math.sin(t * 2.4) * 0.025;
-  const aFr = player.back ? adelFramesBack : adelFrames;
-  adelActor.sprite.material = aFr[player.frame] || aFr[0];
+  if (!seq) { const aFr = player.back ? adelFramesBack : adelFrames; adelActor.sprite.material = aFr[player.frame] || aFr[0]; }
   adelActor.grp.position.set(player.x, player.y + player.bob, player.z);
   adelActor.sprite.position.y = 1.3 + breath;
   adelActor.shadow.position.y = 0.03;
@@ -5171,6 +5175,7 @@ function frame(now) {
   last = now; tAcc += dt;
   const t = tAcc;
   bgmUpdate(); ambUpdate(); introChatUpdate(!!intro);
+  if (state.ended) { maybeRender(); return; }
   if (minigame.active) {
     updateMinigame(dt);
     maybeRender();
