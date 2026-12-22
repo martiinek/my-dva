@@ -1,5 +1,5 @@
 // Service worker — offline cache pro celou hru (vše je lokální, žádné externí requesty).
-const CACHE = 'vzpominkova-cesta-v15';
+const CACHE = 'vzpominkova-cesta-v16';
 const ASSETS = [
   './',
   './index.html',
