@@ -3,7 +3,7 @@
 //  Ve hře samotné žádné texty nejsou — příběh vypráví jen svět a vzpomínky.
 // ============================================================================
 export const CONFIG = {
-  pageTitle: 'Vzpomínková cesta',
+  pageTitle: 'MY DVA',
   startTitle: 'MY DVA',
   startControls: [
     '🕹️ Mobil: Joystick — chůze',
