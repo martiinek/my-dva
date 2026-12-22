@@ -1,5 +1,5 @@
 // Service worker — offline cache pro celou hru (vše je lokální, žádné externí requesty).
-const CACHE = 'vzpominkova-cesta-v14';
+const CACHE = 'vzpominkova-cesta-v15';
 const ASSETS = [
   './',
   './index.html',
@@ -12,7 +12,6 @@ const ASSETS = [
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
   './assets/music/cozy.mp3',
-  './assets/music/sad.mp3',
   './assets/sfx/girl_happy.mp3',
   './assets/sfx/girl_giggle2.mp3',
   './assets/sfx/boy_happy.mp3',
@@ -31,6 +30,12 @@ const ASSETS = [
   './assets/sfx/amb_haunted.mp3',
   './assets/sfx/amb_autumn.mp3',
   './assets/sfx/amb_christmas.mp3',
+  './assets/sfx/amb_brno_people.mp3',
+  './assets/sfx/amb_brno_tram.mp3',
+  './assets/sfx/amb_rain.mp3',
+  './assets/sfx/amb_horror.mp3',
+  './assets/sfx/amb_fire.mp3',
+  './assets/sfx/amb_bells.mp3',
   './manifest.webmanifest',
 ];
 

@@ -104,7 +104,8 @@ function particleTex(kind) {
 }
 
 // --- Adélka & Martin (pixel sprity) -----------------------------------------
-function drawCharacter(kind, frame) {
+function drawCharacter(kind, frame, back = false) {
+  if (back) return drawCharacterBack(kind, frame);
   return pxTexture(48, 64, (ctx) => {
     const S = 2;
     const R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x * S, y * S, w * S, h * S); };
@@ -180,6 +181,68 @@ function drawCharacter(kind, frame) {
 }
 
 
+function drawCharacterBack(kind, frame) {
+  return pxTexture(48, 64, (ctx) => {
+    const S = 2;
+    const R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x * S, y * S, w * S, h * S); };
+    const bob = frame === 2 ? -1 : 0;
+    const legL = frame === 1 ? -1 : (frame === 3 ? 1 : 0);
+    const legR = frame === 1 ? 1 : (frame === 3 ? -1 : 0);
+    if (kind !== 'martin') {
+      // ADÉLKA zezadu — dlouhé blond vlasy přes celá záda, čepice, kabát, šála
+      const hairL = '#f6dc9a', hair = '#e8c26a', hairD = '#c99a45';
+      R(9, 25, 3, 4, '#2d3a5c'); R(12, 25, 3, 4, '#2d3a5c');
+      R(8, 27 + legL, 4, 2, '#4a3020'); R(12, 27 + legR, 4, 2, '#4a3020');
+      R(8 + (legL > 0 ? 1 : 0), 29 + legL, 4, 2, '#2e1d12');
+      R(12 + (legR > 0 ? 1 : 0), 29 + legR, 4, 2, '#2e1d12');
+      R(7, 16 + bob, 10, 10, '#b85267');
+      R(7, 16 + bob, 2, 10, '#8f3c50'); R(15, 16 + bob, 2, 10, '#8f3c50');
+      R(8, 23 + bob, 8, 1, '#8f3c50');
+      R(5, 17 + bob + (frame === 1 ? 1 : 0), 2, 6, '#b85267');
+      R(17, 17 + bob + (frame === 3 ? 1 : 0), 2, 6, '#b85267');
+      R(5, 23 + bob + (frame === 1 ? 1 : 0), 2, 2, '#f6d2b0');
+      R(17, 23 + bob + (frame === 3 ? 1 : 0), 2, 2, '#f6d2b0');
+      // šála zezadu + visící konec
+      R(8, 15 + bob, 8, 2, '#f0e2c8');
+      R(12, 17 + bob, 2, 5, '#f0e2c8'); R(12, 22 + bob, 2, 1, '#cfc0a4');
+      // dlouhé vlasy od čepice až po pás
+      R(6, 8 + bob, 12, 13, hair);
+      R(5, 10 + bob, 3, 11, hairD); R(16, 10 + bob, 3, 11, hairD);
+      R(7, 11 + bob, 2, 9, hairL); R(14, 11 + bob, 2, 10, hair);
+      R(10, 12 + bob, 1, 10, hairD); R(12, 11 + bob, 1, 11, hairL);
+      R(6, 20 + bob, 3, 6, hairD); R(15, 20 + bob, 3, 6, hairD);
+      R(7, 25 + bob, 2, 3, hair); R(15, 25 + bob, 2, 3, hair);
+      // čepice zezadu
+      R(7, 6 + bob, 10, 4, '#262b3a'); R(6, 9 + bob, 12, 1, '#3c4358');
+      R(8, 5 + bob, 8, 1, '#343a4e'); R(11, 3 + bob, 2, 2, '#262b3a');
+      return;
+    }
+    // MARTIN zezadu — kudrny přes hlavu, péřovka, šála
+    const hair = '#4a3520', hairD = '#332416', hairL = '#6b4e2f';
+    R(9, 25, 3, 4, '#263049'); R(12, 25, 3, 4, '#263049');
+    R(8, 27 + legL, 4, 2, '#3a2a1c'); R(12, 27 + legR, 4, 2, '#3a2a1c');
+    R(8 + (legL > 0 ? 1 : 0), 29 + legL, 4, 2, '#20160e');
+    R(12 + (legR > 0 ? 1 : 0), 29 + legR, 4, 2, '#20160e');
+    R(7, 16 + bob, 10, 10, '#2f3749');
+    R(7, 16 + bob, 2, 10, '#1f2533'); R(15, 16 + bob, 2, 10, '#1f2533');
+    R(8, 18 + bob, 8, 1, '#3e485e'); R(8, 21 + bob, 8, 1, '#3e485e'); R(8, 24 + bob, 8, 1, '#3e485e');
+    R(11, 17 + bob, 2, 9, '#1f2533');
+    R(5, 17 + bob + (frame === 1 ? 1 : 0), 2, 6, '#2f3749');
+    R(17, 17 + bob + (frame === 3 ? 1 : 0), 2, 6, '#2f3749');
+    R(5, 23 + bob + (frame === 1 ? 1 : 0), 2, 2, '#f6d2b0');
+    R(17, 23 + bob + (frame === 3 ? 1 : 0), 2, 2, '#f6d2b0');
+    R(8, 15 + bob, 8, 2, '#d9a441'); R(12, 17 + bob, 2, 4, '#c7932f');
+    // hlava zezadu = kudrnaté vlasy
+    R(5, 5 + bob, 14, 11, hairD);
+    R(6, 4 + bob, 12, 10, hair);
+    R(4, 8 + bob, 3, 8, hairD); R(17, 8 + bob, 3, 8, hairD);
+    R(6, 4 + bob, 3, 2, hair); R(10, 3 + bob, 3, 2, hair); R(14, 4 + bob, 3, 2, hair);
+    R(8, 6 + bob, 2, 1, hairL); R(13, 7 + bob, 2, 1, hairL);
+    R(7, 11 + bob, 2, 1, hairL); R(15, 12 + bob, 2, 1, hair);
+    R(9, 13 + bob, 1, 2, hairD); R(14, 13 + bob, 1, 2, hairD);
+    R(6, 11 + bob, 1, 2, '#e6bfa2'); R(17, 11 + bob, 1, 2, '#e6bfa2');
+  });
+}
 function drawAdelkaSlide(frame) {
   return pxTexture(64, 64, (ctx) => {
     const S = 2;
@@ -308,15 +371,15 @@ function initBgm() {
   if (BGM.cozy) return;
   try {
     BGM.cozy = new Audio('assets/music/cozy.mp3');
-    BGM.sad = new Audio('assets/music/sad.mp3');
-    for (const a of [BGM.cozy, BGM.sad]) { a.loop = true; a.preload = 'metadata'; a.volume = 0; }
+    BGM.sad = null;
+    BGM.cozy.loop = true; BGM.cozy.preload = 'metadata'; BGM.cozy.volume = 0;
   } catch (e) { BGM.cozy = null; }
 }
 function unlockBgm() {
   initBgm();
   if (BGM.unlocked || !BGM.cozy || state.muted) return;
   BGM.unlocked = true;
-  BGM.cozy.play().catch(() => {}); BGM.sad.play().catch(() => {});
+  BGM.cozy.play().catch(() => {});
   unlockAmb();
 }
 window.addEventListener('pointerdown', unlockBgm, { once: true });
@@ -325,26 +388,16 @@ function bgmUpdate() {
   if (!BGM.cozy) return;
   const now = performance.now();
   const dt = Math.min(0.1, (now - BGM.last) / 1000 || 0.016); BGM.last = now;
-  let sad = false;
-  if (state.started && !state.muted) {
-    const z2 = ZONES[2];
-    if (state.progress === 2) {
-      if (seq && seq.idx === 2) sad = seq.t < 7.3;
-      else if (!seq && !ride && player.x > z2.x - 15 && player.x < z2.x + 3) sad = true;
-    }
-  }
   const muted = !!state.muted || !BGM.unlocked;
   const choirNow = seq && seq.idx === 1 && seq.t < 9.0;
   const baseVol = choirNow ? 0.10 : 0.32;
-  const tC = (sad || muted) ? 0 : baseVol;
-  const tS = (sad && !muted) ? 0.34 : 0;
+  const tC = muted ? 0 : baseVol;
+  const tS = 0;
   const k = 1 - Math.exp(-dt * 2.4);
   BGM.volC += (tC - BGM.volC) * k; BGM.volS += (tS - BGM.volS) * k;
   BGM.cozy.volume = Math.max(0, Math.min(1, BGM.volC));
-  BGM.sad.volume = Math.max(0, Math.min(1, BGM.volS));
   if (BGM.unlocked) {
     if (BGM.cozy.paused && BGM.volC > 0.02) BGM.cozy.play().catch(() => {});
-    if (BGM.sad.paused && BGM.volS > 0.02) BGM.sad.play().catch(() => {});
   }
 }
 const SFX_FILES = ['girl_happy', 'girl_giggle2', 'boy_happy', 'girl_no', 'boy_scream', 'kiss', 'wrench', 'engine', 'ghost_impact', 'ghost_wind', 'ghost_creature', 'choir'];
@@ -359,13 +412,21 @@ function playSfx(name, vol = 0.6) {
   if (state.muted || !SFX_URL[name]) return false;
   try { const a = new Audio(SFX_URL[name]); a.volume = vol; a.play().catch(() => {}); return true; } catch (e) { return false; }
 }
-// --- zvuky přírody / prostředí pro každou stage (tiché smyčky, plynulé přechody) ---
-const AMB_FILES = { winter: 'amb_winter', brno: 'amb_brno', summer: 'amb_summer', haunted: 'amb_haunted', autumn: 'amb_autumn', christmas: 'amb_christmas' };
+// --- zvuky přírody / prostředí pro každou stage (vrstvy, tiché smyčky, plynulé přechody) ---
+const AMB_LAYERS = {
+  winter: [['amb_winter', 0.30]],
+  brno: [['amb_brno', 0.22], ['amb_brno_people', 0.13], ['amb_brno_tram', 0.17]],
+  summer: [['amb_summer', 0.30], ['amb_rain', 0.26]],
+  haunted: [['amb_haunted', 0.32], ['amb_horror', 0.16]],
+  autumn: [['amb_autumn', 0.26], ['amb_fire', 0.30]],
+  christmas: [['amb_christmas', 0.28], ['amb_bells', 0.11]],
+};
 const AMB = { tracks: {}, ready: false, unlocked: false, last: 0 };
 function initAmb() {
   if (AMB.ready) return;
-  for (const k in AMB_FILES) {
-    try { const a = new Audio('assets/sfx/' + AMB_FILES[k] + '.mp3'); a.loop = true; a.preload = 'metadata'; a.volume = 0; AMB.tracks[k] = a; } catch (e) {}
+  for (const theme in AMB_LAYERS) for (const [name] of AMB_LAYERS[theme]) {
+    if (AMB.tracks[name]) continue;
+    try { const a = new Audio('assets/sfx/' + name + '.mp3'); a.loop = true; a.preload = 'metadata'; a.volume = 0; AMB.tracks[name] = a; } catch (e) {}
   }
   AMB.ready = true;
 }
@@ -373,25 +434,38 @@ function unlockAmb() {
   initAmb();
   if (AMB.unlocked || state.muted) return;
   AMB.unlocked = true;
-  for (const k in AMB.tracks) AMB.tracks[k].play().catch(() => {});
+  for (const name in AMB.tracks) AMB.tracks[name].play().catch(() => {});
 }
 function ambUpdate() {
   if (!AMB.ready) return;
   const now = performance.now();
   const dt = Math.min(0.1, (now - AMB.last) / 1000 || 0.016); AMB.last = now;
   let theme = null;
-  if (state.started && !intro && !ride && !slide && !state.muted && AMB.unlocked) {
-    const zi = nearestZone();
-    if (zi >= 0) theme = ZONES[zi].theme;
+  const active = state.started && !intro && !ride && !slide && !state.muted && AMB.unlocked;
+  if (active) { const zi = nearestZone(); if (zi >= 0) theme = ZONES[zi].theme; }
+  // déšť v parku jen během rozchodu (před kytičkou)
+  let rainPhase = false;
+  if (active && theme === 'summer') {
+    const z2 = ZONES[2];
+    if (seq && seq.idx === 2) rainPhase = seq.t < 7.0;
+    else if (!seq && state.progress === 2 && player.x > z2.x - 16 && player.x < z2.x + 3) rainPhase = true;
   }
-  const volFor = k => k === 'brno' ? 0.24 : (k === 'haunted' || k === 'summer') ? 0.34 : 0.3;
+  const targets = {};
+  if (theme && AMB_LAYERS[theme]) {
+    for (const [name, vol] of AMB_LAYERS[theme]) {
+      let v = vol;
+      if (name === 'amb_rain') v = rainPhase ? vol : 0;
+      if (name === 'amb_summer' && rainPhase) v = vol * 0.45;
+      targets[name] = v;
+    }
+  }
   const k = 1 - Math.exp(-dt * 1.8);
-  for (const key in AMB.tracks) {
-    const a = AMB.tracks[key];
-    const target = (key === theme) ? volFor(key) : 0;
+  for (const name in AMB.tracks) {
+    const a = AMB.tracks[name];
+    const target = targets[name] || 0;
     a.volume += (target - a.volume) * k;
     if (a.volume < 0.002) a.volume = 0;
-    if (AMB.unlocked && key === theme && a.paused && a.volume > 0.01) a.play().catch(() => {});
+    if (AMB.unlocked && target > 0 && a.paused) a.play().catch(() => {});
   }
 }
 function beep(freq, dur = 0.12, type = 'triangle', vol = 0.05, when = 0, slide = 0) {
@@ -2566,18 +2640,20 @@ function buildWorld() {
 // ---------------------------------------------------------------------------
 const player = {
   x: state.x, z: state.z, y: 0,
-  frame: 0, frameT: 0, stepT: 0, bob: 0, moving: false,
+  frame: 0, frameT: 0, stepT: 0, bob: 0, moving: false, back: false,
   target: null, autoMove: null,
 };
-function makeCharFrames(kind) {
+function makeCharFrames(kind, back = false) {
   const frames = [];
   for (let i = 0; i < 4; i++) {
-    frames.push(new THREE.MeshBasicMaterial({ map: drawCharacter(kind, i), transparent: true, alphaTest: 0.45, side: THREE.DoubleSide }));
+    frames.push(new THREE.MeshBasicMaterial({ map: drawCharacter(kind, i, back), transparent: true, alphaTest: 0.45, side: THREE.DoubleSide }));
   }
   return frames;
 }
 const adelFrames = makeCharFrames('adel');
 const martinFrames = makeCharFrames('martin');
+const adelFramesBack = makeCharFrames('adel', true);
+const martinFramesBack = makeCharFrames('martin', true);
 const slideFrames = [0, 1].map(f => new THREE.MeshBasicMaterial({ map: drawAdelkaSlide(f), transparent: true, alphaTest: 0.45, side: THREE.DoubleSide }));
 const slideFramesM = [0, 1].map(f => new THREE.MeshBasicMaterial({ map: drawMartinSlide(f), transparent: true, alphaTest: 0.45, side: THREE.DoubleSide }));
 const charTex = pxTexture(32, 32, (ctx) => {
@@ -2597,7 +2673,7 @@ function makeActor(frames, name) {
 }
 const adelActor = makeActor(adelFrames, 'adel');
 const martinActor = makeActor(martinFrames, 'martin');
-const companion = { x: START_X - 1.5, z: 0.9, y: 0, frame: 0, frameT: 0, bob: 0, visible: state.progress > 0 };
+const companion = { x: START_X - 1.5, z: 0.9, y: 0, frame: 0, frameT: 0, bob: 0, visible: state.progress > 0, back: false };
 martinActor.grp.visible = companion.visible;
 
 // stopy ve sněhu
@@ -3138,7 +3214,9 @@ const SEQ = [
         companion.visible = true; martinActor.grp.visible = true;
         if (t < 7.0) {
           companion.frame = (Math.floor(t * 9) % 3) + 1;
-          martinActor.sprite.material = martinFrames[companion.frame] || martinFrames[0];
+          if (!seq) { const dx = companion.x - prevCX; if (Math.abs(dx) > 0.0005) companion.back = dx > 0; }
+  const mFr = (!seq && companion.back) ? martinFramesBack : martinFrames;
+  martinActor.sprite.material = mFr[companion.frame] || mFr[0];
           martinActor.sprite.scale.set(1, 1, 1); martinActor.sprite.rotation.z = 0;
           martinActor.grp.position.set(mx, 0, mz);
         } else if (t < 10.6) {
@@ -4019,10 +4097,12 @@ function updatePlayer(dt, t) {
     if (player.frame !== 0) { player.frameT += dt; if (player.frameT > 0.1) { player.frame = 0; player.frameT = 0; } }
   }
   player.moving = moving;
+  if (moving) { if (mx > 0.12) player.back = true; else if (mx < -0.12) player.back = false; }
   player.y = groundY(player.x, player.z);
   // jemné dýchání
   const breath = Math.sin(t * 2.4) * 0.025;
-  adelActor.sprite.material = adelFrames[player.frame] || adelFrames[0];
+  const aFr = player.back ? adelFramesBack : adelFrames;
+  adelActor.sprite.material = aFr[player.frame] || aFr[0];
   adelActor.grp.position.set(player.x, player.y + player.bob, player.z);
   adelActor.sprite.position.y = 1.3 + breath;
   adelActor.shadow.position.y = 0.03;
@@ -4128,6 +4208,7 @@ function setQuestMarkerPos(x, y, z) {
 
 function updateCompanion(dt, t) {
   if (!companion.visible) { martinActor.grp.visible = false; return; }
+  const prevCX = companion.x;
   martinActor.grp.visible = true;
   if (seq) {
     // pozici během sekvence řídí update sekvence
