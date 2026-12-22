@@ -1382,7 +1382,7 @@ function buildCenterpiece(zone, idx, root) {
     fx[zone.id] = { wins, marqueeMat, bulbs, glow, spotA, spotB, stage };
   } else if (t === 'summer') {
     addBench(g, 1.2, -7.6, 0, 0);
-    const heart = makeGlowSprite('#ff8fab', 1.3, 0.5); heart.position.set(0, 2.05, -3.5); g.add(heart);
+    const heart = makeGlowSprite('#ff8fab', 1.3, 0.5); heart.position.set(1.2, 2.05, -7.4); g.add(heart);
     // louka: pixel-art květiny (fialové, žluté, růžové, bílé) — kvetou během vzpomínky
     const bloom = new THREE.Group();
     const r = rng(777);
@@ -1423,9 +1423,9 @@ function buildCenterpiece(zone, idx, root) {
       }
     });
     const rainbow = new THREE.Mesh(new THREE.PlaneGeometry(9, 4.5), new THREE.MeshBasicMaterial({ map: rainbowTex, transparent: true, opacity: 0, depthWrite: false }));
-    rainbow.position.set(4.5, 3.2, -7.2); g.add(rainbow);
+    rainbow.position.set(-9.5, 6.2, -19.5); g.add(rainbow);
     // sluneční záře
-    const sun = makeGlowSprite('#fff0b0', 9, 0); sun.position.set(6.5, 6.5, -7.5); g.add(sun);
+    const sun = makeGlowSprite('#fff0b0', 9, 0); sun.position.set(-12.0, 8.5, -22.0); g.add(sun);
     // smutné obláčky (období odloučení)
     const sadTex = pxTexture(32, 24, (ctx) => {
       ctx.clearRect(0, 0, 32, 24);
@@ -1978,6 +1978,7 @@ function addZoneProps(g, zone, idx) {
     const x = -9.5 + R() * 19, z = -8.5 + R() * 17;
     if (Math.abs(z) < 3.4) continue;
     if (Math.abs(x) < 2.6 && z < 0) continue;
+    if (t === 'summer' && ((x > -7.2 && x < 8.6 && z < -1.5) || Math.hypot(x - 1.2, z + 7.6) < 5.2)) continue;
     if (placed.some(([px, pz]) => Math.hypot(px - x, pz - z) < 2.2)) continue;
     const r = R();
     if (t === 'winter') {
@@ -2076,7 +2077,7 @@ function decorateZone(zone, idx, g) {
     addBench(g, 4.8, -1.6, 0, -0.5);
     addPine(g, -6.4, -4.2, 0.95, false, 0, 'leafGreen');
   } else if (t === 'summer') {
-    for (const [x, z] of ring(12, 5.6, 9.0, (x, z) => z > -2.2)) {
+    for (const [x, z] of ring(12, 5.6, 9.0, (x, z) => z > -2.2 || (x > -7.2 && x < 8.6 && z < -1.5) || Math.hypot(x - 1.2, z + 7.6) < 5.2)) {
       if (x > -1.0) addPine(g, x, z, 0.7 + R() * 0.5, false, 0, 'leafGreen');
       else if (R() > 0.4) addRock(g, x, z, 0.5 + R() * 0.45);
     }
@@ -2179,7 +2180,7 @@ function addExtraDetails(zone, idx, g) {
     }
   } else if (t === 'summer') {
     // houpačka
-    const sx = -5.4, sz = -2.0, sb = gy(sx, sz);
+    const sx = -9.2, sz = 0.2, sb = gy(sx, sz);
     addObst(sx, sz, 1.7);
     for (const dx of [-1.15, 1.15]) {
       for (const dz of [-0.45, 0.45]) {
@@ -2507,7 +2508,7 @@ function addStageDetails(zone, idx, g) {
     buildBrnoCity(g, zone, gy);
   } else if (t === 'summer') {
     // altán, krmítko, lavičky, květinové záhony, kachny
-    const gx = 6.2, gz = -4.6, gb = gy(gx, gz);
+    const gx = 9.2, gz = -2.4, gb = gy(gx, gz);
     for (let i = 0; i < 6; i++) {
       const a = i / 6 * Math.PI * 2;
       cyl(0.1, 0.12, 2.6, woodM(), gx + Math.cos(a) * 1.7, gb + 1.3, gz + Math.sin(a) * 1.7, 6);
@@ -2523,7 +2524,7 @@ function addStageDetails(zone, idx, g) {
       const b = new THREE.Mesh(new THREE.SphereGeometry(0.14, 6, 5), stdMat(null, 0xf4f0e4)); b.scale.set(1.4, 0.8, 0.9); b.position.set(dx, gy(5.5, 3.2) + 0.16, dz); g.add(b);
       const h2 = new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 5), stdMat(null, 0xf4f0e4)); h2.position.set(dx + 0.16, gy(5.5, 3.2) + 0.28, dz); g.add(h2);
     }
-    for (const [fx, fz, col] of [[-6.6, 1.8, 0xd9534f], [3.8, -5.9, 0xffd166], [-3.4, 5.2, 0xc06aa8]]) {
+    for (const [fx, fz, col] of [[-6.6, 1.8, 0xd9534f], [6.6, -7.6, 0xffd166], [-3.4, 5.2, 0xc06aa8]]) {
       for (let k = 0; k < 6; k++) {
         const fl = new THREE.Mesh(new THREE.IcosahedronGeometry(0.14, 0), stdMat(null, col));
         fl.position.set(fx + (r() - 0.5) * 1.6, gy(fx, fz) + 0.42, fz + (r() - 0.5) * 1.2); g.add(fl);
@@ -2553,25 +2554,33 @@ function addStageDetails(zone, idx, g) {
       const fog = makeGlowSprite('#8a6ab8', 4.5, 0.16); fog.position.set(fx, gy(fx, fz) + 0.5, fz); g.add(fog);
     }
   } else if (t === 'autumn') {
-    // cedule „V zatáčce“ u příjezdu do kempu
+    // cedule „V zatáčce“ PŘED kempem (vidět už při příchodu z lesa, než se vejde k autu)
     {
-      const sx2 = -5.6, sz2 = 1.6, sb2 = gy(sx2, sz2);
-      const post2 = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 2.4, 6), woodM());
-      post2.position.set(sx2, sb2 + 1.2, sz2); g.add(post2);
-      const signTex = pxTexture(112, 42, (ctx) => {
-        ctx.fillStyle = '#6b4326'; ctx.fillRect(0, 0, 112, 42);
-        ctx.fillStyle = '#84552f'; for (let i = 0; i < 5; i++) ctx.fillRect(0, 6 + i * 8, 112, 1);
-        ctx.strokeStyle = '#3a2412'; ctx.lineWidth = 3; ctx.strokeRect(1.5, 1.5, 109, 39);
-        ctx.fillStyle = '#fff4d8'; ctx.font = 'bold 19px "Pixelify Sans", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText('V zatáčce', 56, 18);
-        ctx.font = '11px "Pixelify Sans", monospace'; ctx.fillStyle = '#ffd166'; ctx.fillText('kemp  ·  posezení', 56, 33);
+      const sx2 = -11.8, sz2 = 4.4, sb2 = gy(sx2, sz2);
+      const sg = new THREE.Group();
+      const post2 = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 2.9, 7), woodM());
+      post2.position.y = 1.45; sg.add(post2);
+      const postCap2 = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.22, 6), woodM());
+      postCap2.position.y = 2.98; sg.add(postCap2);
+      const signTex = pxTexture(144, 54, (ctx) => {
+        ctx.fillStyle = '#6b4326'; ctx.fillRect(0, 0, 144, 54);
+        ctx.fillStyle = '#84552f'; for (let i = 0; i < 6; i++) ctx.fillRect(0, 7 + i * 8, 144, 1);
+        ctx.strokeStyle = '#3a2412'; ctx.lineWidth = 4; ctx.strokeRect(2, 2, 140, 50);
+        ctx.fillStyle = '#fff4d8'; ctx.font = 'bold 25px "Pixelify Sans", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('V zatáčce', 72, 22);
+        ctx.font = '13px "Pixelify Sans", monospace'; ctx.fillStyle = '#ffd166'; ctx.fillText('kemp  ·  posezení', 72, 42);
       });
-      const board = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.62, 0.09), stdMat(null, 0x6b4326));
-      board.position.set(sx2, sb2 + 2.15, sz2 - 0.08); board.rotation.y = -0.35; g.add(board);
-      const face = new THREE.Mesh(new THREE.PlaneGeometry(1.62, 0.58), new THREE.MeshBasicMaterial({ map: signTex, side: THREE.DoubleSide }));
-      face.position.set(sx2 - Math.sin(0.35) * 0.02, sb2 + 2.15, sz2 - 0.08 + Math.cos(0.35) * 0.055); face.rotation.y = -0.35; g.add(face);
-      const sglow = makeGlowSprite('#ffd98a', 1.8, 0.28); sglow.position.set(sx2, sb2 + 2.2, sz2 + 0.1); g.add(sglow);
-      addObst(sx2, sz2, 0.25);
+      const board = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.86, 0.1), stdMat(null, 0x6b4326));
+      board.position.set(0, 2.3, -0.06); sg.add(board);
+      const face = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.8), new THREE.MeshBasicMaterial({ map: signTex }));
+      face.position.set(0, 2.3, 0.005); sg.add(face);
+      const backFace = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.8), new THREE.MeshBasicMaterial({ map: signTex }));
+      backFace.position.set(0, 2.3, -0.115); backFace.rotation.y = Math.PI; sg.add(backFace);
+      const sglow = makeGlowSprite('#ffd98a', 2.6, 0.3); sglow.position.set(0, 2.35, 0.25); sg.add(sglow);
+      sg.position.set(sx2, sb2, sz2);
+      sg.rotation.y = -Math.PI / 2 + 0.12;   // tabule čelem k příchodu od Javorníku/lesa
+      g.add(sg);
+      addObst(sx2, sz2, 0.3);
     }
     // táborové vybavení: židle, batoh, hrnec nad ohněm, kytara, dříví
     const cx = -2.6, cz = 0.9, cb = gy(cx, cz);
@@ -2623,6 +2632,61 @@ function addStageDetails(zone, idx, g) {
       box(pw, pw, pw, stdMat(null, col), px, b2 + pw / 2, pz, px);
       box(pw * 0.28, pw * 0.28, pw * 0.28, stdMat(null, 0xfff4d8), px, b2 + pw + 0.06, pz);
       addObst(px, pz, pw * 0.55);
+    }
+    // Mikuláš, anděl a čert (vánoční trojice u stromku)
+    const drawXmasFigure = (kind) => pxTexture(48, 64, (ctx) => {
+      const S = 2;
+      const R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x * S, y * S, w * S, h * S); };
+      if (kind === 'mikulas') {
+        // červenobílý plášť, bílý plnovous, biskupská mitra, hůl
+        R(10, 26, 4, 4, '#2a2a36'); R(14, 26, 4, 4, '#2a2a36');
+        R(9, 30, 5, 2, '#1a1a22'); R(15, 30, 5, 2, '#1a1a22');
+        R(8, 14, 12, 13, '#b8323c'); R(8, 14, 2, 13, '#8f2630'); R(18, 14, 2, 13, '#8f2630');
+        R(8, 26, 12, 2, '#f4f0e4'); R(11, 16, 2, 9, '#f4f0e4');
+        R(6, 15, 2, 8, '#b8323c'); R(20, 15, 2, 8, '#b8323c'); R(6, 22, 2, 2, '#f2d0b0'); R(20, 22, 2, 2, '#f2d0b0');
+        R(11, 4, 9, 5, '#b8323c'); R(12, 2, 7, 3, '#b8323c'); R(11, 8, 9, 1, '#f4f0e4');
+        R(14, 3, 1, 5, '#ffd166'); R(13, 4, 3, 1, '#ffd166');
+        R(11, 8, 9, 6, '#f2d0b0'); R(12, 11, 7, 7, '#f4f4f8'); R(13, 12, 5, 5, '#e2e2ea');
+        R(11, 9, 2, 2, '#f4f4f8'); R(18, 9, 2, 2, '#f4f4f8');
+        R(14, 13, 4, 1, '#c46a6a');
+        R(21, 8, 1, 24, '#8a6a3a'); R(19, 6, 5, 5, '#ffd166'); R(21, 7, 1, 3, '#fff4d8');
+      } else if (kind === 'andel') {
+        // bílá říza, křídla, zlatá svatozář, blond vlasy
+        R(10, 26, 4, 4, '#e8c26a'); R(13, 26, 4, 4, '#e8c26a');
+        R(9, 30, 5, 2, '#d9b45a'); R(14, 30, 5, 2, '#d9b45a');
+        R(8, 13, 12, 14, '#f6f4ff'); R(8, 13, 2, 14, '#d6d2ee'); R(18, 13, 2, 14, '#d6d2ee');
+        R(9, 26, 10, 1, '#d9c7a6'); R(6, 14, 3, 8, '#f6f4ff'); R(19, 14, 3, 8, '#f6f4ff');
+        R(6, 21, 2, 2, '#f2d0b0'); R(20, 21, 2, 2, '#f2d0b0');
+        // křídla
+        R(1, 12, 6, 10, '#ffffff'); R(2, 9, 5, 5, '#e8e6f8'); R(21, 12, 6, 10, '#ffffff'); R(22, 9, 5, 5, '#e8e6f8');
+        R(3, 15, 1, 5, '#d6d2ee'); R(24, 15, 1, 5, '#d6d2ee');
+        // hlava, blond vlasy, svatozář
+        R(11, 6, 9, 6, '#f7d6bc'); R(11, 7, 2, 5, '#f6dc9a'); R(18, 7, 2, 5, '#f6dc9a');
+        R(13, 8, 1, 2, '#3d5a6e'); R(17, 8, 1, 2, '#3d5a6e'); R(14, 10, 2, 1, '#c46a6a');
+        R(10, 2, 11, 1, '#ffd166'); R(12, 1, 7, 1, '#ffd166'); R(16, 2, 1, 2, '#ffd166');
+      } else {
+        // čert: černá srst, červené rohy, culík, jemný úsměv
+        R(10, 26, 4, 4, '#2f2a36'); R(14, 26, 4, 4, '#2f2a36');
+        R(9, 30, 5, 2, '#1a141c'); R(15, 30, 5, 2, '#1a141c');
+        R(8, 13, 12, 14, '#33303c'); R(8, 13, 2, 14, '#24212b'); R(18, 13, 2, 14, '#24212b');
+        R(10, 17, 8, 1, '#4a4656'); R(10, 21, 8, 1, '#4a4656');
+        R(6, 15, 3, 8, '#33303c'); R(19, 15, 3, 8, '#33303c'); R(6, 22, 2, 2, '#c98a6a'); R(20, 22, 2, 2, '#c98a6a');
+        R(11, 7, 9, 7, '#4a3a36'); R(12, 11, 7, 4, '#3c2e2a'); // tlama
+        R(13, 8, 1, 2, '#ffd166'); R(17, 8, 1, 2, '#ffd166'); R(14, 11, 3, 1, '#c93a4a');
+        // rohy
+        R(10, 3, 2, 3, '#c9303a'); R(11, 2, 1, 2, '#c9303a'); R(18, 3, 2, 3, '#c9303a'); R(18, 2, 1, 2, '#c9303a');
+        // uši + culík s čertovskou špičkou
+        R(8, 6, 3, 2, '#4a3a36'); R(19, 6, 3, 2, '#4a3a36');
+        R(21, 24, 4, 2, '#33303c'); R(24, 25, 2, 4, '#33303c'); R(25, 28, 2, 2, '#c9303a');
+        R(22, 20, 1, 4, '#8a8f9c');
+      }
+    });
+    for (const [kind, px2, pz2, sc] of [['mikulas', -3.8, -3.0, 1.05], ['andel', 3.7, -3.4, 1.0], ['cert', -4.8, -0.6, 0.95]]) {
+      const mat2 = new THREE.SpriteMaterial({ map: drawXmasFigure(kind), transparent: true, alphaTest: 0.45 });
+      const sp2 = new THREE.Sprite(mat2);
+      const by2 = gy(px2, pz2);
+      sp2.scale.set(1.55 * sc, 2.05 * sc, 1); sp2.position.set(px2, by2 + 1.02 * sc, pz2); g.add(sp2);
+      addObst(px2, pz2, 0.5);
     }
     // svíčky ve skořápce/kelímku
     for (const [px, pz] of [[-1.8, 2.6], [1.9, 2.8], [0.2, 1.4]]) {
