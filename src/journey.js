@@ -2588,12 +2588,12 @@ function addStageDetails(zone, idx, g) {
         ctx.font = '13px "Pixelify Sans", monospace'; ctx.fillStyle = '#ffd166'; ctx.fillText('kemp  ·  posezení', 72, 42);
       });
       const board = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.86, 0.1), stdMat(null, 0x6b4326));
-      board.position.set(0, 2.3, -0.06); sg.add(board);
+      board.position.set(0, 2.3, 0.24); sg.add(board);
       const face = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.8), new THREE.MeshBasicMaterial({ map: signTex }));
-      face.position.set(0, 2.3, 0.005); sg.add(face);
+      face.position.set(0, 2.3, 0.295); sg.add(face);
       const backFace = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.8), new THREE.MeshBasicMaterial({ map: signTex }));
-      backFace.position.set(0, 2.3, -0.115); backFace.rotation.y = Math.PI; sg.add(backFace);
-      const sglow = makeGlowSprite('#ffd98a', 2.6, 0.3); sglow.position.set(0, 2.35, 0.25); sg.add(sglow);
+      backFace.position.set(0, 2.3, 0.185); backFace.rotation.y = Math.PI; sg.add(backFace);
+      const sglow = makeGlowSprite('#ffd98a', 2.6, 0.3); sglow.position.set(0, 2.35, 0.55); sg.add(sglow);
       sg.position.set(sx2, sb2, sz2);
       sg.rotation.y = -Math.PI / 2 + 0.12;   // tabule čelem k příchodu od Javorníku/lesa
       g.add(sg);
@@ -3537,7 +3537,7 @@ const SEQ = [
     update(t, d, f) {
       const z = ZONES[4];
       // kontrolka bliká a pak zhasne (spraveno)
-      if (t > 0.5 && !f.startSnd) { f.startSnd = true; if (!state.muted) playSfx('engine', 0.85); }
+      if (t > 0.5 && !f.startSnd) { f.startSnd = true; if (!state.muted) playSfx('engine', 1.0); }
       if (f.engineLight) {
         if (t < 1.2) { f.engineLight.visible = Math.sin(t * 28) > 0; f.engMat.color.setHex(0xffb347); }
         else if (t < 1.9) { f.engineLight.visible = Math.sin(t * 12) > 0; f.engMat.color.setHex(0x8fe3a8); }
@@ -5053,16 +5053,14 @@ function startSlide() {
 function updateSlide(dt, t) {
   slide.t += dt;
   const it = slide.t;
-  let x, z;
-  if (it < 0.5) { x = slide.x0 + it * 0.6; z = slide.z0 - it * 0.3; }
-  else if (it < 3.4) {
-    const u = easeInOut((it - 0.5) / 2.9);
-    x = slide.x0 + 0.3 + (20.4 - (slide.x0 + 0.3)) * u;
-    z = slide.z0 - 0.15 + (routeZ(20.4) - 0.4 - slide.z0) * u;
-  } else { const u = clamp01((it - 3.4) / 1.3); x = 20.4 + u * 1.6; z = routeZ(x) + 0.35; }
+  const DUR = 4.6;
+  // jeden celistvý plynulý pohyb od startu až po konec (žádné zastavení mezi fázemi)
+  const u = easeInOut(clamp01(it / DUR));
+  const x = slide.x0 + (22.0 - slide.x0) * u;
+  const z = slide.z0 + (routeZ(22.0) - slide.z0) * u;
   const y = terrainHeight(x, z);
   player.x = x; player.z = z; player.y = y;
-  const onButt = it > 0.35 && it < 4.3;
+  const onButt = it > 0.35 && it < DUR - 0.25;
   const fr = Math.floor(it * 10) % 2;
   if (onButt) {
     // Adélka sedí na zadku a sjíždí po svahu — jasně čitelná póza ze strany
@@ -5104,7 +5102,7 @@ function updateSlide(dt, t) {
   const k = 1 - Math.exp(-dt * 4.0);
   camPos.lerp(introCamPos, k); camLook.lerp(introCamLook, k);
   camera.position.copy(camPos); camera.lookAt(camLook);
-  if (it >= 5.0) {
+  if (it >= 5.2) {
     for (const [a, fr2] of [[adelActor, adelFrames[0]], [martinActor, martinFrames[0]]]) {
       a.sprite.rotation.z = 0; a.sprite.scale.set(1, 1, 1); a.sprite.material = fr2;
     }

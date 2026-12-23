@@ -1,7 +1,7 @@
 // Service worker — offline cache pro celou hru (vše je lokální, žádné externí requesty).
 // Strategie: NETWORK-FIRST pro vše same-origin (online = vždy čerstvá verze hry),
 // fallback na cache jen když je zařízení offline.
-const CACHE = 'vzpominkova-cesta-v20';
+const CACHE = 'vzpominkova-cesta-v21';
 const ASSETS = [
   './',
   './index.html',
