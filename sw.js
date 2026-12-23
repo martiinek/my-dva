@@ -1,5 +1,7 @@
 // Service worker — offline cache pro celou hru (vše je lokální, žádné externí requesty).
-const CACHE = 'vzpominkova-cesta-v18';
+// Strategie: NETWORK-FIRST pro vše same-origin (online = vždy čerstvá verze hry),
+// fallback na cache jen když je zařízení offline.
+const CACHE = 'vzpominkova-cesta-v20';
 const ASSETS = [
   './',
   './index.html',
@@ -40,7 +42,11 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil(
+    caches.open(CACHE)
+      .then((c) => c.addAll(ASSETS.map((u) => new Request(u, { cache: 'reload' }))))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', (e) => {
@@ -51,17 +57,23 @@ self.addEventListener('activate', (e) => {
 });
 
 self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET') return;
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== location.origin) return;
+  // network-first: online = vždy aktuální soubory, offline = poslední uložená kopie
   e.respondWith(
-    caches.match(e.request).then((hit) => {
+    fetch(req).then((res) => {
+      if (res && res.ok) {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put(req, copy));
+      }
+      return res;
+    }).catch(async () => {
+      const hit = await caches.match(req);
       if (hit) return hit;
-      return fetch(e.request).then((res) => {
-        if (res && res.ok && new URL(e.request.url).origin === location.origin) {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(e.request, copy));
-        }
-        return res;
-      }).catch(() => caches.match('./index.html'));
+      if (req.mode === 'navigate') return caches.match('./index.html');
+      return Response.error();
     })
   );
 });

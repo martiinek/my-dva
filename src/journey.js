@@ -311,11 +311,9 @@ function drawMartinSlide(frame) {
 //  SAVE + STATE
 // ---------------------------------------------------------------------------
 function loadSave() {
-  try {
-    const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
-    if (!s || typeof s.progress !== 'number') return null;
-    return s;
-  } catch (e) { return null; }
+  // Hra vždy začíná od začátku — starý uložený postup se při načtení stránky smaže.
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  return null;
 }
 const state = {
   progress: 0,
@@ -338,11 +336,7 @@ const state = {
   }
 })();
 function save() {
-  try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify({
-      progress: state.progress, x: player.x, z: player.z, muted: state.muted, introSeen: state.introSeen, tramDone: state.tramDone,
-    }));
-  } catch (e) {}
+  // Postup se záměrně neukládá — po návštěvě webu nebo F5 hra startuje od začátku.
 }
 
 // ---------------------------------------------------------------------------
@@ -870,6 +864,26 @@ scene.add(world);
 const fx = {}; // animované prvky podle témat
 const gates = [];
 const ZBASE = []; // základní výška zóny (u hory vrchol)
+
+// --- kolize kamery (budovy a velké objekty, do kterých by kamera vjela) ------
+const camBlockers = []; // AABB {x0,x1,y0,y1,z0,z1} ve světových souřadnicích
+const _cb3 = new THREE.Box3();
+function addCamBlockersFrom(group, opts = {}) {
+  const minH = opts.minH ?? 2.2;
+  const minFoot = opts.minFoot ?? 1.4;
+  group.updateMatrixWorld(true);
+  group.traverse(o => {
+    if (!o.isMesh || Array.isArray(o.material)) return;
+    const m = o.material;
+    if (!m || m.transparent || (m.alphaTest || 0) > 0) return;
+    if (!o.geometry || !o.geometry.boundingBox) o.geometry.computeBoundingBox();
+    _cb3.setFromObject(o);
+    const h = _cb3.max.y - _cb3.min.y;
+    const w = _cb3.max.x - _cb3.min.x, d = _cb3.max.z - _cb3.min.z;
+    if (h < minH || (w < minFoot && d < minFoot)) return;
+    camBlockers.push({ x0: _cb3.min.x, x1: _cb3.max.x, y0: _cb3.min.y, y1: _cb3.max.y, z0: _cb3.min.z, z1: _cb3.max.z });
+  });
+}
 
 function mergeStatic(group, parent) {
   group.updateMatrixWorld(true);
@@ -1674,6 +1688,7 @@ function buildCenterpiece(zone, idx, root) {
     }
     fx[zone.id] = { star, ornMats };
   }
+  addCamBlockersFrom(g);
 }
 
 
@@ -1768,6 +1783,7 @@ function buildBrnoTraffic(zone, parent) {
   const sign = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.9), new THREE.MeshBasicMaterial({ map: signTex, side: THREE.DoubleSide }));
   sign.position.set(0, 2.2, 0.05); stopSign.add(sign);
   stopSign.position.set(4.2, 0, 2.5); grp.add(stopSign);
+  addCamBlockersFrom(grp);
   fx[zone.id].traffic = { grp, cars, tram, peds, stop: { x: 4.2, z: 2.5 } };
 }
 
@@ -2356,6 +2372,7 @@ function buildCorridorDetails() {
     addTree(-10 - r() * 30, (r() - 0.5) * 44, 1.0 + r() * 0.8, r() > 0.5 ? 'pineSnow' : 'pineDark');
     addTree(lastX + 14 + r() * 32, (r() - 0.5) * 44, 1.0 + r() * 0.8, r() > 0.5 ? 'leafGreen' : 'pineSnow');
   }
+  addCamBlockersFrom(grp);
   mergeStatic(grp, world);
 }
 
@@ -2713,6 +2730,7 @@ function buildWorld() {
     addStageDetails(zone, idx, deco);
     addZoneProps(deco, zone, idx);
     obstOff = null;
+    addCamBlockersFrom(deco);
     mergeStatic(deco, world);
     buildCenterpiece(zone, idx, world);
     if (zone.theme === 'brno') buildBrnoTraffic(zone, world);
@@ -2955,6 +2973,44 @@ const camPos = new THREE.Vector3();
 const camLook = new THREE.Vector3();
 const wantPos = new THREE.Vector3();
 const wantLook = new THREE.Vector3();
+const camAnchor = new THREE.Vector3();
+let camFrac = 1;
+// Podíl cesty od hráče ke kameře, který není zablokovaný budovou (1 = celá).
+function camOcclusionFrac(ax, ay, az, bx, by, bz) {
+  if (!camBlockers.length) return 1;
+  const dx = bx - ax, dy = by - ay, dz = bz - az;
+  const len = Math.hypot(dx, dy, dz);
+  if (len < 0.001) return 1;
+  let best = 1;
+  for (let i = 0; i < camBlockers.length; i++) {
+    const b = camBlockers[i];
+    let t0 = 0, t1 = 1;
+    // slab metoda pro úsečku vs AABB
+    if (Math.abs(dx) < 1e-6) { if (ax < b.x0 || ax > b.x1) continue; }
+    else {
+      let a = (b.x0 - ax) / dx, c = (b.x1 - ax) / dx;
+      if (a > c) { const tmp = a; a = c; c = tmp; }
+      if (a > t0) t0 = a; if (c < t1) t1 = c;
+      if (t0 > t1) continue;
+    }
+    if (Math.abs(dy) < 1e-6) { if (ay < b.y0 || ay > b.y1) continue; }
+    else {
+      let a = (b.y0 - ay) / dy, c = (b.y1 - ay) / dy;
+      if (a > c) { const tmp = a; a = c; c = tmp; }
+      if (a > t0) t0 = a; if (c < t1) t1 = c;
+      if (t0 > t1) continue;
+    }
+    if (Math.abs(dz) < 1e-6) { if (az < b.z0 || az > b.z1) continue; }
+    else {
+      let a = (b.z0 - az) / dz, c = (b.z1 - az) / dz;
+      if (a > c) { const tmp = a; a = c; c = tmp; }
+      if (a > t0) t0 = a; if (c < t1) t1 = c;
+      if (t0 > t1) continue;
+    }
+    if (t0 > 0.0001 && t0 < best) best = t0;
+  }
+  return clamp(best - 0.45 / len, 0.1, 1);
+}
 function followCamera(dt, instant = false) {
   const w = window.innerWidth, h = window.innerHeight;
   const portrait = h > w * 1.05;
@@ -2964,7 +3020,15 @@ function followCamera(dt, instant = false) {
   const k = instant ? 1 : 1 - Math.exp(-dt * 3.6);
   camPos.lerp(wantPos, k);
   camLook.lerp(wantLook, k);
-  camera.position.copy(camPos);
+  // kamera nesmí vjet do budovy — zkrať úsečku od hráče ke kameře před překážku
+  camAnchor.set(player.x, player.y + 1.55, player.z);
+  const rawFrac = camOcclusionFrac(camAnchor.x, camAnchor.y, camAnchor.z, camPos.x, camPos.y, camPos.z);
+  if (instant || rawFrac < camFrac) camFrac = rawFrac; // těsnění okamžitě (žádné projíždění zdí)
+  else camFrac += (rawFrac - camFrac) * (1 - Math.exp(-dt * 2.2));
+  camera.position.copy(camAnchor).lerp(camPos, camFrac);
+  // nikdy nepod terén
+  const minY = terrainHeight(camera.position.x, camera.position.z) + 0.9;
+  if (camera.position.y < minY) camera.position.y = minY;
   camera.lookAt(camLook);
 }
 function lerpKeys(keys, t) {
@@ -5262,7 +5326,7 @@ async function boot() {
     trigger() { if (!seq && state.progress < ZONES.length) triggerSeq(state.progress); },
     seq: () => seq ? { idx: seq.idx, t: seq.t } : null,
     seqJump(t) { if (seq) seq.t = Math.min(seq.t + t, SEQ[seq.idx].dur - 0.01); },
-    isAllowed, OBSTACLES, routeZ, terrainHeight,
+    isAllowed, OBSTACLES, camBlockers, camFrac: () => camFrac, routeZ, terrainHeight,
     renderer,
     renderOnce() { window.__renderNow = true; },
   };
@@ -5271,6 +5335,16 @@ boot();
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker.register('./sw.js').then((reg) => reg.update().catch(() => {})).catch(() => {});
   });
+  // Když nový service worker převezme kontrolu, stránku hned načteme znovu,
+  // aby se nikdy nehrála stará cachovaná verze.
+  if (navigator.serviceWorker.addEventListener) {
+    let _swReloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (_swReloaded) return;
+      _swReloaded = true;
+      location.reload();
+    });
+  }
 }
